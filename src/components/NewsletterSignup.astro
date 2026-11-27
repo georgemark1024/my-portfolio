@@ -1,6 +1,12 @@
 ---
 // Beehiiv inline subscribe form. The loader script renders the form where it sits.
 // Beehiiv's script must appear only once per page, so use this component at most once per page.
+//
+// Beehiiv's form can take several seconds to appear (three requests that wait on each other,
+// plus a slow first response from their server). To avoid an empty card, a static placeholder
+// shaped like the real form is shown immediately and fades out once the Beehiiv iframe has
+// loaded. If the form never loads (blocked script, network error), the placeholder is swapped
+// for a link to the Beehiiv subscribe page.
 interface Props {
 	title?: string;
 	description?: string;
@@ -10,19 +16,71 @@ const {
 	title = 'Get new posts by email',
 	description = "Casual notes on tech, what I'm building, and whatever else is on my mind.",
 } = Astro.props;
+
+const FORM_ID = '68e5be03-c89f-4b60-90db-f22f974e9982';
+const FALLBACK_URL = 'https://georgemark.beehiiv.com/subscribe';
 ---
+
+<link rel="preconnect" href="https://subscribe-forms.beehiiv.com" crossorigin />
 
 <aside id="newsletter" class="newsletter" aria-labelledby="newsletter-title">
 	<h2 id="newsletter-title" class="newsletter-title">{title}</h2>
 	<p class="newsletter-desc">{description}</p>
-	<div class="newsletter-form">
+	<div class="newsletter-form" data-newsletter-form>
+		<div class="nl-placeholder" aria-hidden="true">
+			<span class="nl-ph-field">Enter your email</span>
+			<span class="nl-ph-button">Subscribe</span>
+		</div>
+		<p class="nl-fallback">
+			The signup form didn't load.
+			<a href={FALLBACK_URL} target="_blank" rel="noopener noreferrer">Subscribe on Beehiiv →</a>
+		</p>
 		<script
 			is:inline
 			async
 			src="https://subscribe-forms.beehiiv.com/v3/loader.js"
-			data-beehiiv-form="68e5be03-c89f-4b60-90db-f22f974e9982"></script>
+			data-beehiiv-form={FORM_ID}></script>
 	</div>
 </aside>
+
+<script>
+	// Hide the placeholder once Beehiiv's iframe has loaded; show a fallback link if it never does.
+	const FALLBACK_AFTER_MS = 15000;
+
+	document.querySelectorAll<HTMLElement>('[data-newsletter-form]').forEach((box) => {
+		let done = false;
+		const markReady = () => {
+			if (done) return;
+			done = true;
+			box.classList.add('is-ready');
+			observer.disconnect();
+			clearTimeout(timer);
+		};
+
+		const watch = (frame: HTMLIFrameElement) => {
+			frame.addEventListener('load', markReady, { once: true });
+		};
+
+		const existing = box.querySelector('iframe');
+		if (existing) watch(existing);
+
+		const observer = new MutationObserver(() => {
+			const frame = box.querySelector('iframe');
+			if (frame && !frame.dataset.nlWatched) {
+				frame.dataset.nlWatched = '1';
+				watch(frame);
+			}
+		});
+		observer.observe(box, { childList: true, subtree: true });
+
+		const timer = setTimeout(() => {
+			if (!done) {
+				observer.disconnect();
+				box.classList.add('is-failed');
+			}
+		}, FALLBACK_AFTER_MS);
+	});
+</script>
 
 <style>
 	.newsletter {
@@ -45,8 +103,15 @@ const {
 		color: var(--text-muted);
 	}
 
+	/* Placeholder, fallback and Beehiiv's injected form share one grid cell, so swapping
+	   between them causes no layout shift. */
 	.newsletter-form {
-		min-height: 48px;
+		display: grid;
+		min-height: 50px;
+	}
+
+	.newsletter-form > :global(*) {
+		grid-area: 1 / 1;
 	}
 
 	.newsletter-form :global(iframe) {
@@ -55,5 +120,82 @@ const {
 		   the document inside it, Chrome paints the iframe opaque white. Matching Beehiiv's
 		   light scheme keeps the frame transparent. */
 		color-scheme: light;
+	}
+
+	/* Placeholder colours are fixed (not theme tokens) to match the Beehiiv form exactly. */
+	.nl-placeholder {
+		display: flex;
+		gap: 8px;
+		height: 50px;
+		pointer-events: none;
+		cursor: progress;
+		animation: nl-pulse 1.6s ease-in-out infinite;
+		transition: opacity 0.25s ease;
+		z-index: 1;
+	}
+
+	.nl-ph-field,
+	.nl-ph-button {
+		display: flex;
+		align-items: center;
+		border-radius: 8px;
+		font-size: 16px;
+		white-space: nowrap;
+	}
+
+	.nl-ph-field {
+		flex: 1;
+		min-width: 0;
+		padding: 0 14px;
+		background: #ffffff;
+		border: 1px solid #e4e7ec;
+		color: #6b7280;
+	}
+
+	.nl-ph-button {
+		padding: 0 17px;
+		background: #2f5ee9;
+		color: #ffffff;
+		font-weight: 600;
+	}
+
+	.is-ready .nl-placeholder {
+		opacity: 0;
+		animation: none;
+		visibility: hidden;
+		transition:
+			opacity 0.25s ease,
+			visibility 0s linear 0.25s;
+	}
+
+	.nl-fallback {
+		display: none;
+		align-self: center;
+		margin: 0;
+		color: var(--text-muted);
+	}
+
+	.is-failed .nl-placeholder {
+		display: none;
+	}
+
+	.is-failed .nl-fallback {
+		display: block;
+	}
+
+	@keyframes nl-pulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.6;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nl-placeholder {
+			animation: none;
+		}
 	}
 </style>

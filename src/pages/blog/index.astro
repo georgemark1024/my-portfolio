@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostPreview from '../../components/PostPreview.astro';
+import NewsletterSignup from '../../components/NewsletterSignup.astro';
 import { SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
@@ -21,6 +22,10 @@ const posts = (await getCollection('blog')).sort(
 	<section class="posts-list">
 		{posts.map((post) => <PostPreview post={post} />)}
 	</section>
+
+	<div class="newsletter-wrap">
+		<NewsletterSignup />
+	</div>
 </BaseLayout>
 
 <style>
@@ -31,6 +36,10 @@ const posts = (await getCollection('blog')).sort(
 	.posts-list {
 		display: grid;
 		gap: 1.5rem;
+		max-width: 760px;
+	}
+
+	.newsletter-wrap {
 		max-width: 760px;
 	}
 </style>
