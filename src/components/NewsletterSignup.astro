@@ -1,0 +1,58 @@
+---
+// Beehiiv inline subscribe form. The loader script renders the form where it sits.
+// Beehiiv's script must appear only once per page, so use this component at most once per page.
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Get new posts by email',
+	description = "Casual notes on tech, what I'm building, and whatever else is on my mind.",
+} = Astro.props;
+---
+
+<aside class="newsletter" aria-labelledby="newsletter-title">
+	<h2 id="newsletter-title" class="newsletter-title">{title}</h2>
+	<p class="newsletter-desc">{description}</p>
+	<div class="newsletter-form">
+		<script
+			is:inline
+			async
+			src="https://subscribe-forms.beehiiv.com/v3/loader.js"
+			data-beehiiv-form="68e5be03-c89f-4b60-90db-f22f974e9982"></script>
+	</div>
+</aside>
+
+<style>
+	.newsletter {
+		margin: 3rem 0 0;
+		padding: 1.5rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: var(--bg-subtle);
+	}
+
+	.newsletter-title {
+		margin: 0 0 0.375rem;
+		font-size: 1.25rem;
+		color: var(--text);
+	}
+
+	.newsletter-desc {
+		margin: 0 0 1rem;
+		color: var(--text-muted);
+	}
+
+	.newsletter-form {
+		min-height: 48px;
+	}
+
+	.newsletter-form :global(iframe) {
+		max-width: 100%;
+		/* The site sets color-scheme: dark in dark mode. When an iframe's scheme differs from
+		   the document inside it, Chrome paints the iframe opaque white. Matching Beehiiv's
+		   light scheme keeps the frame transparent. */
+		color-scheme: light;
+	}
+</style>

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE_TITLE, CONTACT_EMAIL, SOCIAL_LINKS } from '../consts';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
 ---
 
 <BaseLayout
@@ -73,6 +74,10 @@ import { SITE_TITLE, CONTACT_EMAIL, SOCIAL_LINKS } from '../consts';
 			</a>
 		</li>
 	</ul>
+
+	<div class="newsletter-wrap">
+		<NewsletterSignup />
+	</div>
 </BaseLayout>
 
 <style>
@@ -87,6 +92,10 @@ import { SITE_TITLE, CONTACT_EMAIL, SOCIAL_LINKS } from '../consts';
 		padding: 0;
 		display: grid;
 		gap: 1rem;
+		max-width: 480px;
+	}
+
+	.newsletter-wrap {
 		max-width: 480px;
 	}
 
