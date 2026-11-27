@@ -6,6 +6,7 @@ import portrait from '../assets/portrait.jpg';
 import ProjectCard from '../components/ProjectCard.astro';
 import PostPreview from '../components/PostPreview.astro';
 import ExperienceTabs from '../components/ExperienceTabs.astro';
+import NewsletterSignup from '../components/NewsletterSignup.astro';
 import { experience, education } from '../data/experience';
 import { skillGroups } from '../data/skills';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
@@ -31,6 +32,7 @@ const recentPosts = (await getCollection('blog'))
 				<a href="/projects" class="btn btn-primary">View my work</a>
 				<a href="/contact" class="btn btn-secondary">Get in touch</a>
 			</div>
+			<a href="#newsletter" class="subscribe-link">Get new posts by email ↓</a>
 		</div>
 		<div class="hero-photo">
 			<Image src={portrait} alt="Portrait of George Mark" width={400} height={500} loading="eager" />
@@ -97,6 +99,9 @@ const recentPosts = (await getCollection('blog'))
 		)
 	}
 
+	<section class="newsletter-section">
+		<NewsletterSignup />
+	</section>
 </BaseLayout>
 
 <style>
@@ -148,6 +153,21 @@ const recentPosts = (await getCollection('blog'))
 		display: flex;
 		gap: 1rem;
 		flex-wrap: wrap;
+	}
+
+	.subscribe-link {
+		display: inline-block;
+		margin-top: 1rem;
+		font-size: 0.9375rem;
+		font-weight: 500;
+	}
+
+	.newsletter-section {
+		max-width: 640px;
+	}
+
+	.newsletter-section :global(.newsletter) {
+		margin-top: 0;
 	}
 
 	.skills-grid {

@@ -12,7 +12,7 @@ const {
 } = Astro.props;
 ---
 
-<aside class="newsletter" aria-labelledby="newsletter-title">
+<aside id="newsletter" class="newsletter" aria-labelledby="newsletter-title">
 	<h2 id="newsletter-title" class="newsletter-title">{title}</h2>
 	<p class="newsletter-desc">{description}</p>
 	<div class="newsletter-form">
@@ -26,6 +26,7 @@ const {
 
 <style>
 	.newsletter {
+		scroll-margin-top: 6rem;
 		margin: 3rem 0 0;
 		padding: 1.5rem;
 		border: 1px solid var(--border);

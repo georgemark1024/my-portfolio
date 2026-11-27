@@ -1,6 +1,6 @@
 ---
 import BaseLayout from './../layouts/BaseLayout.astro';
-import { SITE_TITLE, CONTACT_EMAIL } from '../consts';
+import { SITE_TITLE, SOCIAL_LINKS } from '../consts';
 ---
 
 <BaseLayout
@@ -21,8 +21,9 @@ import { SITE_TITLE, CONTACT_EMAIL } from '../consts';
 		<p>
 			If you have a project you think I'd enjoy, an idea worth kicking around, or
 			a team you think I'd fit into, I'd genuinely like to hear from you. The
-			<a href="/contact">contact page</a> has all the ways to reach me; email
-			<a href={`mailto:${CONTACT_EMAIL}`}>gets seen fastest</a>.
+			<a href="/contact">contact page</a> has all the ways to reach me;
+			<a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> gets
+			seen fastest.
 		</p>
 		<p>-GM</p>
 	</div>
