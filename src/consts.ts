@@ -5,7 +5,7 @@ export const SITE_TITLE = 'George Mark';
 export const SITE_DESCRIPTION =
 	'George Mark — Innovator building solutions for the community. Projects, writing, and experiments.';
 export const SITE_AUTHOR = 'George Mark';
-export const CONTACT_EMAIL = 'georgemarkokumu@gmail.com';
+export const CONTACT_EMAIL = 'hello@georgemark.dev';
 
 export const SOCIAL_LINKS = {
 	github: 'https://github.com/georgemark1024',
